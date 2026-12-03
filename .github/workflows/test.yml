@@ -1,0 +1,53 @@
+name: tests
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  unit:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # 3.8 is what Apple's Command Line Tools may provide
+        python: ["3.8", "3.13"]
+    container: python:${{ matrix.python }}-slim
+    steps:
+      - uses: actions/checkout@v7
+      - run: python -m unittest discover -s tests -v
+
+  render:
+    runs-on: ubuntu-latest
+    env:
+      PIXLET_VERSION: v0.55.1
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install Pixlet
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebp-dev
+          dir="$RUNNER_TEMP/pixlet"
+          mkdir -p "$dir"
+          curl -fsSL "https://github.com/tronbyt/pixlet/releases/download/${PIXLET_VERSION}/pixlet_${PIXLET_VERSION}_linux-amd64.tar.gz" | tar -xz -C "$dir"
+          bin=$(find "$dir" -type f -name pixlet | head -n 1)
+          test -n "$bin"
+          dirname "$bin" >> "$GITHUB_PATH"
+
+      - name: Render the app with sample data
+        run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 --directory tests/fixtures &
+          sleep 2
+          mkdir -p "$RUNNER_TEMP/renders"
+          for name in sample no_meter error; do
+            pixlet render enphase_energy.star "url=http://127.0.0.1:8765/$name.json" -o "$RUNNER_TEMP/renders/$name.webp"
+          done
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: renders
+          path: ${{ runner.temp }}/renders
