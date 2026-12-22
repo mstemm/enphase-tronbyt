@@ -45,6 +45,7 @@ jobs:
           mkdir -p "$RUNNER_TEMP/renders"
           for name in sample no_meter error; do
             pixlet render enphase_energy.star "url=http://127.0.0.1:8765/$name.json" -o "$RUNNER_TEMP/renders/$name.webp"
+            pixlet render -2 enphase_energy.star "url=http://127.0.0.1:8765/$name.json" -o "$RUNNER_TEMP/renders/$name@2x.webp"
           done
 
       - uses: actions/upload-artifact@v7
