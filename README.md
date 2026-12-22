@@ -1,6 +1,6 @@
 # Enphase Energy Graph for Tronbyt
 
-Shows today's solar production, and consumption if your system meters it, as a graph on a 64x32 [Tronbyt](https://github.com/tronbyt/server) display.
+Shows today's solar production, and consumption if your system meters it, as a graph on a 64x32 or 128x64 [Tronbyt](https://github.com/tronbyt/server) display.
 
 ![Mockup of the display with sample data](enphase_preview.png)
 
@@ -16,6 +16,7 @@ This is an unofficial project, not affiliated with or endorsed by Enphase Energy
 | --- | --- |
 | `enphase_bridge.py` | Signs in to the Enphase API v4, renews tokens, caches data and serves it at `http://127.0.0.1:8765/today` |
 | `enphase_energy.star` | Tronbyt app that reads from the bridge and draws the graph |
+| `manifest.yaml` | App metadata for the Tronbyt server |
 
 A separate bridge is used so that renewed OAuth tokens are saved to disk and survive restarts.
 
@@ -54,7 +55,7 @@ The background service runs from a copy in `~/.config/enphase-bridge`. After upd
 
 ## Reading the display
 
-Each bar is half an hour, from midnight on the left.
+Each bar is half an hour, from midnight on the left. On a 128x64 display everything is drawn at twice the size, with a larger font.
 
 | Element | Meaning |
 | --- | --- |
@@ -114,10 +115,18 @@ The background service uses the defaults.
 The tests need only the standard library and never contact Enphase:
 
 ```bash
-python3 -m unittest discover -s tests -v
+make test   # or: python3 -m unittest discover -s tests -v
 ```
 
-The app tests run the Starlark file as Python with stand-in widgets. GitHub Actions also runs the tests on Python 3.8 and 3.13, renders the app with real Pixlet against the sample data in `tests/fixtures`, and attaches the rendered images to the run as the `renders` artifact.
+The app tests run the Starlark file as Python with stand-in widgets, at both 64x32 and 128x64. GitHub Actions also runs the tests on Python 3.8 and 3.13, renders the app with real Pixlet at both sizes against the sample data in `tests/fixtures`, and attaches the rendered images to the run as the `renders` artifact.
+
+To preview the larger layout locally, run `pixlet render -2 enphase_energy.star`.
+
+## Releases
+
+`make dist` builds `dist/enphase-energy-<version>.zip` with the app, manifest, bridge, README, license and preview image at the top level. The version comes from `git describe --tags`.
+
+Pushing a tag that starts with `v` (for example `git tag v1.0.0 && git push origin v1.0.0`) runs the tests, then publishes a GitHub release with that zip attached.
 
 ## Uninstall
 
