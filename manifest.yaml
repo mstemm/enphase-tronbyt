@@ -1,0 +1,14 @@
+---
+id: enphase-energy
+name: Energy Graph
+summary: Today's solar energy graph
+desc: Graphs today's Enphase production and consumption via enphase_bridge.py.
+author: me
+fileName: enphase_energy.star
+packageName: enphaseenergy
+recommendedInterval: 5
+supports2x: true
+category: utilities
+tags:
+  - energy
+  - solar
